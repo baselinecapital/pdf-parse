@@ -1,3 +1,4 @@
+// Modified by Baseline to support opt-in AcroForm text extraction.
 /**
  * @public
  * ParseParameters
@@ -41,6 +42,13 @@ export interface ParseParameters {
 	 * Default: `false`.
 	 */
 	parseHyperlinks?: boolean;
+
+	/**
+	 * Append visible, nonempty AcroForm text-field values to each page's text.
+	 * Named fields are formatted as `name: value`. Password fields are excluded.
+	 * Default: `false`.
+	 */
+	includeFormFields?: boolean;
 
 	/**
 	 * Enforce logical line breaks by inserting a newline when the vertical distance

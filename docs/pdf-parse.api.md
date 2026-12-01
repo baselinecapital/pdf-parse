@@ -270,6 +270,7 @@ export interface ParseParameters {
     imageBuffer?: boolean;
     imageDataUrl?: boolean;
     imageThreshold?: number;
+    includeFormFields?: boolean;
     includeMarkedContent?: boolean;
     itemJoiner?: string;
     last?: number;
