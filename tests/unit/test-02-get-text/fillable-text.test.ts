@@ -12,7 +12,9 @@ test('includes visible AcroForm text values on their respective pages when reque
 		const result = await parser.getText({ includeFormFields: true });
 		expect(result.total).toBe(data.total);
 		expect(result.getPageText(1)).toBe(`${plain.getPageText(1).trimEnd()}\n\nBuilding Owners Name: Example LLC`);
+		// The page crop cuts through Survey Prep and hides two other fields.
 		expect(result.getPageText(2)).toBe('Survey Prep: LEGAL DESCRIPTION:\nLot 2, Block 5');
+		expect(result.text).not.toMatch(/Cropped-out value|Edge-only value/);
 		expect(result.text).toContain('Building Owners Name: Example LLC');
 		expect(result.text).toContain('Survey Prep: LEGAL DESCRIPTION:\nLot 2, Block 5');
 		expect(result.text).not.toMatch(/Default text|Hidden value|Print-only value|Password value/);

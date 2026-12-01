@@ -251,9 +251,11 @@ export class PDFParse {
 			fieldType?: string;
 			fieldName?: string;
 			fieldValue?: unknown;
+			rect?: [number, number, number, number];
 			hidden?: boolean;
 			password?: boolean;
 		}>;
+		const [viewLeft, viewBottom, viewRight, viewTop] = page.view;
 		const fields = new Set<string>();
 		for (const annotation of annotations) {
 			if (
@@ -261,7 +263,18 @@ export class PDFParse {
 				annotation.fieldType !== 'Tx' ||
 				annotation.hidden ||
 				annotation.password ||
+				!annotation.rect ||
 				typeof annotation.fieldValue !== 'string'
+			) {
+				continue;
+			}
+
+			// Display annotations can include widgets outside the page crop.
+			const [left, bottom, right, top] = annotation.rect;
+			if (
+				!(
+					Math.max(left, viewLeft) < Math.min(right, viewRight) && Math.max(bottom, viewBottom) < Math.min(top, viewTop)
+				)
 			) {
 				continue;
 			}
