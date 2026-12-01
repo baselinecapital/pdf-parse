@@ -208,7 +208,7 @@ export class PDFParse {
 	}
 
 	/**
-	 * Extract plain text for each requested page, optionally enriching hyperlinks and enforcing line or cell separators.
+	 * Extract plain text for each requested page, optionally including form values, hyperlinks, and line or cell separators.
 	 * @param params - Parse options controlling pagination, link handling, and line/cell thresholds.
 	 * @returns A `TextResult` containing page-wise text and a concatenated document string.
 	 */
@@ -219,7 +219,11 @@ export class PDFParse {
 		for (let i: number = 1; i <= result.total; i++) {
 			if (this.shouldParse(i, result.total, params)) {
 				const page = await doc.getPage(i);
-				const text = await this.getPageText(page, params);
+				let text = await this.getPageText(page, params);
+				if (params.includeFormFields) {
+					const fields = await this.getFormFieldText(page);
+					if (fields) text = [text.trimEnd(), fields].filter(Boolean).join('\n\n');
+				}
 				result.pages.push({
 					text: text,
 					num: i,
@@ -239,6 +243,35 @@ export class PDFParse {
 		}
 
 		return result;
+	}
+
+	private async getFormFieldText(page: PDFPageProxy): Promise<string> {
+		const annotations = (await page.getAnnotations({ intent: 'display' })) as Array<{
+			subtype?: string;
+			fieldType?: string;
+			fieldName?: string;
+			fieldValue?: unknown;
+			hidden?: boolean;
+			password?: boolean;
+		}>;
+		const fields = new Set<string>();
+		for (const annotation of annotations) {
+			if (
+				annotation.subtype !== 'Widget' ||
+				annotation.fieldType !== 'Tx' ||
+				annotation.hidden ||
+				annotation.password ||
+				typeof annotation.fieldValue !== 'string'
+			) {
+				continue;
+			}
+
+			const value = annotation.fieldValue.trim();
+			if (!value) continue;
+			const name = annotation.fieldName?.trim();
+			fields.add(name ? `${name}: ${value}` : value);
+		}
+		return [...fields].join('\n');
 	}
 
 	protected async load(): Promise<PDFDocumentProxy> {
