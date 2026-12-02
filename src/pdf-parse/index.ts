@@ -10,6 +10,6 @@ export type * from './LoadParameters.js';
 export type * from './ParseParameters.js';
 export type { Screenshot, ScreenshotResult } from './ScreenshotResult.js';
 export type { PageTableResult, TableArray, TableResult } from './TableResult.js';
-export type { PageTextResult, TextResult } from './TextResult.js';
+export type { FormTextField, PageTextResult, TextResult } from './TextResult.js';
 
 export { PDFParse };
